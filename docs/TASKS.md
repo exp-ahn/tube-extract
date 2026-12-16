@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-MVP와 공개 전 설치·경로·보안 개선을 구현했다. 자동 검사 39개 중 38개 통과, localhost 포트 제한으로 실제 소켓 검사 1개 건너뜀. Git 업로드 후보의 개인 홈 경로·주요 비밀 패턴·생성 파일 검사가 통과했다. 실제 Homebrew 설치·YouTube 다운로드·Whisper 설치/추론은 네트워크 제약 때문에 미검증이다. 소스코드만 공개 저장소로 배포하며 사이트·공개 추출 서버는 배포하지 않는다. GitHub Actions 결과는 원격에서 별도 확인한다.
+MVP와 공개 전 설치·경로·보안 개선을 구현했다. 로컬 자동 검사 39개 중 38개 통과, localhost 포트 제한으로 실제 소켓 검사 1개 건너뜀. Git 업로드 후보의 개인 홈 경로·주요 비밀 패턴·생성 파일 검사가 통과했다. 실제 Homebrew 설치·YouTube 다운로드·Whisper 설치/추론은 미검증이다. 소스코드는 GitHub 공개 저장소 exp-ahn/tube-extract에 업로드했으며 Pages·공개 추출 서버는 배포하지 않는다. 원격 CI의 실제 실행 결과는 Actions에서 확인한다.
 
 ## 다음 작업
 
@@ -31,6 +31,7 @@ MVP와 공개 전 설치·경로·보안 개선을 구현했다. 자동 검사 3
 - [x] 파일별 만료 서명, 런타임 파일 권한·링크 검사
 - [x] arm64/Intel × Python 3.10/3.12/3.13 GitHub Actions 설정
 - [x] 로컬·GitHub Pages·공개 서버 비교 검토. 로컬 처리 유지와 필요 시 Pages 안내 사이트 추가를 권고, 배포는 수행하지 않음. 상세: DEPLOYMENT_REVIEW.md.
+- [x] GitHub 공개 저장소에 소스 업로드, 로컬·원격 트리 및 이력 일치, 실행 권한·개인 파일 제외 확인
 - [ ] 신규 Mac에서 실제 Homebrew·패키지 설치 후 자동 실행 확인
 - [ ] GitHub에서 CI 실행 결과 확인
 - [ ] 실제 localhost 서버로 전체 브라우저/API 흐름 확인
@@ -41,6 +42,7 @@ MVP와 공개 전 설치·경로·보안 개선을 구현했다. 자동 검사 3
 ## 최근 검증
 
 - `python3.12 -m unittest discover -v`: **39개 중 38개 통과, 1개 건너뜀** (2026-12-16). 건너뛴 항목은 sandbox의 localhost bind 금지로 인한 실제 소켓 검사.
+- 첫 GitHub Intel CI에서 실제 loopback 인증 검사가 통과했다. ffmpeg 없는 runner에서 모의 Whisper fallback 테스트가 실패한 원인을 확인하고, 이 단위 테스트의 도구 경로를 모의 값으로 격리했다. 실제 ffmpeg 변환 검사는 별도로 유지한다. 전체 최신 matrix 결과는 Actions에서 확인한다.
 - 실제 Setup/Start --check 실행 통과. 기본 설치 도구는 준비되어 있으며 Whisper는 미설치 상태다. --check는 설치·서버 실행을 하지 않는다.
 - 모의 설치 도구로 누락 항목 설치 → Start 호출, 실패 시 Start 미호출, 모든 도구 수동 설치 시 Homebrew 미설치 분기 확인. 실제 Homebrew 설치를 실행한 검사는 아니다.
 - 공백·한글 경로와 다른 현재 폴더에서 프로젝트 루트 탐색, Python 후보 거부, 사용자 지정 prefix의 실행 파일 탐색 확인.

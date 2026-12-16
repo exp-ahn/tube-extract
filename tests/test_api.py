@@ -155,6 +155,7 @@ class ApiTests(unittest.TestCase):
 
     def test_download_failure_can_fallback_to_whisper(self):
         with patch('tube_extract.environment.stt_available', return_value=True), \
+             patch('tube_extract.environment.executable', side_effect=lambda name: f'/test-tools/{name}'), \
              patch.object(self.app.extractor, 'download_subtitles', side_effect=RuntimeError('subtitle failed')), \
              patch.object(self.app.extractor, 'download_audio', return_value=Path('/test-audio')), \
              patch.object(self.app.extractor, 'transcribe', return_value=[{'start': 0, 'end': 1, 'text': 'Whisper 결과'}]):
