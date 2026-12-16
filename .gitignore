@@ -1,0 +1,47 @@
+# Local settings and secrets
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.log
+
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.output/
+.cache/
+.venv/
+.venv-stt/
+.venv-stt-*/
+.runtime/
+exports/
+__pycache__/
+*.py[cod]
+
+# Test reports
+coverage/
+playwright-report/
+test-results/
+
+# Credentials, browser cookies and local media must not enter a public repository
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+cookies*.txt
+*.cookies
+*.har
+.netrc
+.pypirc
+*.mp3
+*.m4a
+*.wav
+*.webm
+*.mp4
+*.zip
