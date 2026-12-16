@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 
+from .whisper_models import PACKAGE_NOTICE, model_catalog, model_info
+
 ROOT = Path(__file__).resolve().parent.parent
 STT_PYTHON = ROOT / ".venv-stt" / "bin" / "python"
 
@@ -72,21 +74,18 @@ def stt_available() -> bool:
 
 
 def model_cache(model: str) -> bool:
-    if backend() == "mlx":
-        repo = {"small": "mlx-community/whisper-small-mlx", "medium": "mlx-community/whisper-medium-mlx", "turbo": "mlx-community/whisper-large-v3-turbo"}[model]
-    else:
-        repo = f"Systran/faster-whisper-{model}" if model != "turbo" else "dropbox-dash/faster-whisper-large-v3-turbo"
-    directory = ROOT / ".cache" / "models" / ("models--" + repo.replace("/", "--")) / "snapshots"
-    return directory.exists() and any(directory.glob("*/*"))
+    return model_info(backend(), model)["downloaded"]
 
 
 def inspect() -> dict:
     tools = {name: {"path": executable(name), "version": version(name, "-version" if name in {"ffmpeg", "ffprobe"} else "--version")} for name in ("yt-dlp", "ffmpeg", "ffprobe", "deno")}
     missing = [name for name in ("yt-dlp", "ffmpeg", "ffprobe") if not tools[name]["path"]]
+    catalog = model_catalog(backend())
     return {"python": platform.python_version(), "python_path": sys.executable,
             "machine": platform.machine(), "system": platform.system(), "macos": platform.mac_ver()[0], "translated": is_translated(), "tools": tools,
             "missing": missing, "brew": executable("brew"), "stt_backend": backend(),
-            "stt_ready": stt_available(), "models": {name: model_cache(name) for name in ("small", "medium", "turbo")},
+            "stt_ready": stt_available(), "models": {name: info["downloaded"] for name, info in catalog.items()},
+            "model_details": catalog, "whisper_package_notice": PACKAGE_NOTICE,
             "default_output": str(ROOT / "exports"),
             "install_command": "./Setup.command",
             "stt_install_command": "./Setup.command --with-whisper"}

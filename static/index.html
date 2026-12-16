@@ -11,7 +11,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Tube Extract 홈"><img src="./icon.svg" width="34" height="34" alt=""><span>tube<span class="brand-light">extract</span><span class="beta">LOCAL</span></span></a>
+    <a class="brand" href="./" aria-label="Tube Extract 홈"><img src="./icon.svg" width="34" height="34" alt=""><span class="brand-name">Tube <span class="brand-light">Extract</span></span><span class="beta">LOCAL</span></a>
     <nav aria-label="앱 메뉴"><span class="local-label"><i></i> 이 Mac에서 실행 중</span><button class="text-button" id="help-button">ⓘ 도움말</button><button class="text-button muted" id="quit-button">앱 종료</button></nav>
   </header>
   <main>
@@ -42,9 +42,11 @@
             <label class="toggle-row" for="whisper-toggle"><span class="whisper-mark" aria-hidden="true">✳</span><span><strong>로컬 Whisper로 직접 받아쓰기 <span class="free-tag">무료</span></strong><small>자막이 없거나 부정확할 때, 음성을 새로 받아써요.</small></span><input id="whisper-toggle" type="checkbox" role="switch"></label>
             <div id="whisper-options" hidden>
               <div class="whisper-grid"><div class="field"><label for="stt-mode">사용 방식</label><select id="stt-mode"><option value="always">YouTube 자막 대신 받아쓰기</option><option value="fallback">자막이 없거나 실패할 때만</option></select></div><div class="field"><label for="model">Whisper 모델</label><select id="model"><option value="small">small · 가벼운 기본 추천</option><option value="turbo">turbo · 속도와 품질 균형</option><option value="medium">medium · 정확도 우선</option></select></div></div>
+              <div class="model-catalog"><div class="model-catalog-heading"><span>모델별 용량과 다운로드 상태</span><button id="refresh-models" class="text-button" type="button">상태 새로고침 ↻</button></div><ul id="model-list" class="model-list" aria-label="Whisper 모델 다운로드 상태"></ul><p id="model-download-note" class="model-download-note" role="status"></p><p class="field-hint">모델 용량은 실행 패키지와 별도입니다. 사용한 모델은 Mac에 남아 다음에 재사용합니다.</p></div>
               <div class="field"><label for="speech-language">영상의 음성 언어</label><select id="speech-language"><option value="auto">자동 감지</option><option value="ko">한국어</option><option value="en">영어</option></select></div>
-              <p id="stt-estimate" class="field-hint"></p><p class="field-hint">첫 사용 시 모델 다운로드가 필요합니다. 받아쓰기 결과는 검토해 주세요.</p>
+              <p id="stt-estimate" class="field-hint"></p><p class="field-hint">다운로드 상태는 로컬 파일 확인 기준입니다. 실제 받아쓰기 결과는 검토해 주세요.</p>
               <div id="whisper-install" class="install-row"><span id="whisper-status">설치 상태 확인 중…</span><button class="button secondary small" id="install-button" type="button">Whisper 준비</button></div>
+              <p id="whisper-package-note" class="package-note">Whisper 실행 패키지와 설치 캐시만 약 1.7GB를 사용할 수 있고 모델은 별도입니다. 당장 받아쓸 계획이 없다면 나중에 설치하는 것을 권장합니다. 용량은 환경에 따라 달라집니다.</p>
             </div>
           </div>
           <div class="save-field"><div class="field"><label for="output-dir">저장 폴더</label><div class="path-row"><input id="output-dir" type="text" placeholder="기본 저장 폴더 확인 중…"><button class="button secondary" type="button" id="folder-button">폴더 선택</button></div><p class="field-hint">영상별 폴더로 정리됩니다. 완료 후 브라우저에서도 다운로드할 수 있어요.</p></div></div>
@@ -69,5 +71,6 @@
   </main>
 
   <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-top"><span class="eyebrow">A LITTLE GUIDE</span><button class="close-button" id="close-help" aria-label="도움말 닫기">×</button></div><h2 id="help-title">어떤 파일을 뽑을까요?</h2><p class="dialog-intro">무엇을 하고 싶은지에 맞춰 골라 보세요. 여러 개를 함께 선택해도 좋아요.</p><div class="guide-item"><span class="guide-icon txt">Aa</span><div><h3>읽고, 요약하고, 메모하려면 <b>TXT</b></h3><p>시간 표시를 뺀 순수 텍스트예요. 영상 내용을 글로 읽거나 ChatGPT/AI 요약·메모장에 붙여넣을 때 추천해요.</p></div></div><div class="guide-item"><span class="guide-icon srt">[ ≡ ]</span><div><h3>영상에 자막을 입히려면 <b>SRT</b></h3><p>대사와 타임코드가 함께 있어요. 프리미어·파이널컷·캡컷 등의 자막 가져오기나 시간대별 대사 찾기에 추천해요. 편집기의 가져오기 지원은 버전에 따라 달라요.</p></div></div><div class="guide-item"><span class="guide-icon mp3">♫</span><div><h3>소리만 듣고 싶다면 <b>MP3</b></h3><p>팟캐스트처럼 듣거나 MacWhisper 등 별도 앱에 직접 넣을 때 추천해요.</p></div></div><div class="guide-item"><span class="guide-icon whisper">✳</span><div><h3>자막이 아쉽다면 <b>로컬 Whisper</b></h3><p>유튜브에 자막이 없거나 자동 자막이 부정확할 때 추천해요. 시간이 더 걸리지만 정확도가 나아질 수 있어요. 음성은 외부 AI 서버에 보내지 않고 이 Mac에서 받아써요.</p></div></div><div class="guide-tip"><strong>처음이라면 TXT부터.</strong><p>자막 언어는 한국어를 우선하고, 없으면 영어를 찾아요. Whisper는 small로 시작하고, 품질이 아쉬우면 turbo나 medium을 비교해 보세요. 음질·언어에 따라 결과가 달라요.</p></div><button class="button primary full-width" id="help-done">알겠어요, 시작할게요</button></dialog>
+  <dialog id="install-dialog" aria-labelledby="install-title"><div class="dialog-top"><span class="eyebrow">OPTIONAL LOCAL TRANSCRIPTION</span><button class="close-button" id="close-install" aria-label="설치 안내 닫기">×</button></div><h2 id="install-title">Whisper, 지금 준비할까요?</h2><p id="install-size-notice" class="install-size-notice"></p><div class="guide-tip"><strong>당장 사용하지 않는다면 나중에 설치하세요.</strong><p>YouTube 자막 추출과 MP3 저장은 Whisper 없이 사용할 수 있어요. 모델은 처음 받아쓸 때 선택한 것만 내려받습니다.</p></div><div class="dialog-actions"><button class="button secondary" id="install-later" type="button">나중에 설치</button><button class="button primary" id="confirm-install" type="button">지금 패키지 설치</button></div></dialog>
 </body>
 </html>

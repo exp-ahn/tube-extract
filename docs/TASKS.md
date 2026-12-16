@@ -19,6 +19,8 @@ MVP와 공개 전 설치·경로·보안 개선을 구현했다. 로컬 자동 �
 - [x] 수동/자동·한국어/영어/번역 자막 선택, JSON3/SRT 정리
 - [x] TXT/SRT/MP3 다중 추출, 고유 폴더·안전한 이름·ZIP·다운로드
 - [x] 로컬 Whisper 선택 설치와 Apple MLX / CPU worker, fallback·모델 선택
+- [x] Whisper 설치 전 용량·추후 설치 권장, 모델별 용량·다운로드 상태·최초 준비 안내
+- [x] Tube Extract 로고의 띄어쓰기·굵기·색 개선
 - [x] 단계별 진행·추정 시간·취소·오류 복구·부분 결과 유지
 - [x] 한국어 도움말 모달, 저장 폴더 선택·Finder 열기
 - [x] 더블클릭 런처 실행 권한, 중복 실행 방지·자동 포트·환경 안내
@@ -33,17 +35,25 @@ MVP와 공개 전 설치·경로·보안 개선을 구현했다. 로컬 자동 �
 - [x] 로컬·GitHub Pages·공개 서버 비교 검토. 로컬 처리 유지와 필요 시 Pages 안내 사이트 추가를 권고, 배포는 수행하지 않음. 상세: DEPLOYMENT_REVIEW.md.
 - [x] GitHub 공개 저장소에 소스 업로드, 로컬·원격 트리 및 이력 일치, 실행 권한·개인 파일 제외 확인
 - [ ] 신규 Mac에서 실제 Homebrew·패키지 설치 후 자동 실행 확인
-- [ ] GitHub에서 CI 실행 결과 확인
+- [x] 기존 공개 커밋의 GitHub CI 6개 조합 성공 확인 (248e131)
 - [ ] 실제 localhost 서버로 전체 브라우저/API 흐름 확인
 - [ ] 공개 영상의 실제 자막·오디오 추출 종단 확인
-- [ ] MLX Whisper 실제 설치·모델 다운로드·GPU 추론 확인
+- [x] 사용자가 설치한 MLX Whisper 실행 환경 감지 확인 (모델 없음)
+- [ ] MLX Whisper 실제 모델 다운로드·GPU 추론 확인
 - [ ] Intel Mac의 faster-whisper 설치·CPU 추론 확인
 
 ## 최근 검증
 
+- Whisper 용량·상태 안내 개선: Setup 선택 전 약 1.7GB 패키지·설치 캐시 참고값과 추후 설치 권장, 앱 설치 안내창 추가. 모델별 실제 캐시 상태·용량·첫 다운로드/재개/재사용 안내 구현. 로고를 Tube Extract로 변경.
+- 최신 `python3.12 -m unittest discover -v`: **46개 중 45개 통과, 1개 건너뜀**. localhost bind 제한으로 실제 소켓 검사만 건너뜀. 아래 39개 결과는 이전 공개 버전 기록.
+- `node tests/test_ui.cjs`: 3개 모델의 상태·용량, 선택 문구, 설치 미루기/확정 분기 통과. CI에도 추가.
+- 가중치 구조 검사: 설정 파일만 있는 캐시, 잘린 NPZ/Safetensors, 미완료 링크, CPU 필수 파일 누락을 구분. 완료 snapshot은 Hub 요청 없이 재사용하는 모의 worker 검사 통과. 실제 모델은 다운로드하지 않음.
+- Chrome 게스트의 로컬 HTML에서 Tube Extract 로고, Whisper 용량 목록과 설치 안내창·나중에 설치 닫기 확인. 실제 서버와 연결한 종단 검사는 아님.
+- 현재 환경 API에서 MLX 패키지 준비됨, small/medium/turbo 모델은 모두 미다운로드로 확인. 사용자가 설치한 환경은 변경하지 않음.
+
 - `python3.12 -m unittest discover -v`: **39개 중 38개 통과, 1개 건너뜀** (2026-12-16). 건너뛴 항목은 sandbox의 localhost bind 금지로 인한 실제 소켓 검사.
-- 첫 GitHub Intel CI에서 실제 loopback 인증 검사가 통과했다. ffmpeg 없는 runner에서 모의 Whisper fallback 테스트가 실패한 원인을 확인하고, 이 단위 테스트의 도구 경로를 모의 값으로 격리했다. 실제 ffmpeg 변환 검사는 별도로 유지한다. 전체 최신 matrix 결과는 Actions에서 확인한다.
-- 실제 Setup/Start --check 실행 통과. 기본 설치 도구는 준비되어 있으며 Whisper는 미설치 상태다. --check는 설치·서버 실행을 하지 않는다.
+- 기존 공개 커밋 248e131의 GitHub CI가 arm64/Intel × Python 3.10/3.12/3.13의 6개 조합에서 성공했고 실제 loopback 인증 검사도 통과했다. ffmpeg 없는 runner에서 모의 Whisper fallback 테스트가 실패한 원인을 확인하고, 이 단위 테스트의 도구 경로를 모의 값으로 격리했다. 실제 ffmpeg 변환 검사는 별도로 유지한다. 이후 변경의 CI 결과는 해당 커밋의 Actions에서 별도로 확인한다.
+- 실제 Setup/Start --check 실행 통과. 기본 설치 도구는 준비되어 있다. 당시 Whisper는 미설치였으며 현재 패키지 상태는 위 최신 결과를 따른다. --check는 설치·서버 실행을 하지 않는다.
 - 모의 설치 도구로 누락 항목 설치 → Start 호출, 실패 시 Start 미호출, 모든 도구 수동 설치 시 Homebrew 미설치 분기 확인. 실제 Homebrew 설치를 실행한 검사는 아니다.
 - 공백·한글 경로와 다른 현재 폴더에서 프로젝트 루트 탐색, Python 후보 거부, 사용자 지정 prefix의 실행 파일 탐색 확인.
 - 가상환경의 다른 CPU·지원 범위 밖 Python·누락 패키지 거부와 모의 Rosetta 감지 확인.
@@ -60,7 +70,7 @@ MVP와 공개 전 설치·경로·보안 개선을 구현했다. 로컬 자동 �
 - `Setup.command`, `Start.command`, `Install-Whisper.command`: 실행 권한 포함.
 - Chrome 게스트 창에서 로컬 HTML의 레이아웃·TXT/SRT 다중 선택·Whisper 옵션 표시·도움말 열기/닫기 확인. 검증용 창은 정리함. 서버에 연결한 UI 종단 검사는 아님.
 - 설치된 yt-dlp에서 사용한 progress/sub-format/sub-langs/ignore-config 옵션 지원 확인.
-- 환경 점검에서 기본 도구 누락 없음, Whisper 패키지와 모델 미설치 확인.
+- 최초 환경 점검에서는 기본 도구 누락 없음, Whisper 패키지와 모델 미설치 확인. 이후 사용자가 패키지를 설치한 상태는 위 최신 결과를 따른다.
 
 ## 막힌 일과 확인할 내용
 

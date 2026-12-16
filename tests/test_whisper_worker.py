@@ -19,7 +19,7 @@ spec.loader.exec_module(worker)
 
 
 class WhisperWorkerTests(unittest.TestCase):
-    def run_worker(self, backend, model):
+    def run_worker(self, backend, model, cached=False):
         with tempfile.TemporaryDirectory(dir=ROOT / '.cache') as temp:
             snapshot = Mock(return_value='/local/model')
             mlx = Mock(return_value={'segments': [{'start': .1, 'end': 1, 'text': '테스트'}]})
@@ -32,6 +32,7 @@ class WhisperWorkerTests(unittest.TestCase):
             argv = ['worker', '--audio', '/test/audio.webm', '--work', temp, '--model', model, '--language', 'ko', '--backend', backend]
             output = io.StringIO()
             with patch.dict(sys.modules, modules), patch.object(sys, 'argv', argv), \
+                 patch.object(worker, 'cached_snapshot', return_value=Path('/local/model') if cached else None), \
                  patch.object(worker.subprocess, 'check_output', return_value='240.5'), \
                  patch.object(worker.subprocess, 'run') as convert, contextlib.redirect_stdout(output):
                 worker.main()
@@ -39,7 +40,9 @@ class WhisperWorkerTests(unittest.TestCase):
             self.assertEqual([cue['start'] for cue in cues], [.1, 120.1, 240.1])
             self.assertEqual(cues[-1]['end'], 240.5)
             self.assertEqual(convert.call_count, 3)
-            updates = [json.loads(line.removeprefix('__STT__')) for line in output.getvalue().splitlines()]
+            self.assertIn('모델 약 ', output.getvalue())
+            self.assertIn('다운로드된 모델 재사용' if cached else '모델 다운로드', output.getvalue())
+            updates = [json.loads(line.removeprefix('__STT__')) for line in output.getvalue().splitlines() if line.startswith('__STT__')]
             self.assertEqual(updates[-1], {'phase': 'chunk', 'done': 3, 'total': 3})
             return snapshot, mlx, constructor
 
@@ -53,3 +56,8 @@ class WhisperWorkerTests(unittest.TestCase):
         snapshot, _, engine = self.run_worker('faster', 'turbo')
         snapshot.assert_called_once_with('dropbox-dash/faster-whisper-large-v3-turbo')
         engine.assert_called_once_with('/local/model', device='cpu', compute_type='int8')
+
+    def test_downloaded_model_reused_without_hub_request(self):
+        snapshot, engine, _ = self.run_worker('mlx', 'small', cached=True)
+        snapshot.assert_not_called()
+        self.assertEqual(engine.call_args.kwargs['path_or_hf_repo'], '/local/model')

@@ -16,6 +16,7 @@ import zipfile
 from . import environment
 from .jobs import Job, run_process
 from .media import normalize_url, parse_json3, parse_srt, render_srt, render_txt, safe_filename, select_track, subtitle_tracks
+from .whisper_models import PACKAGE_NOTICE, model_info
 
 ROOT = environment.ROOT
 
@@ -192,7 +193,14 @@ class Extractor:
         return max(files, key=lambda path: path.stat().st_size)
 
     def transcribe(self, job, audio, duration, model, language, work):
-        job.update("stt_model", "Whisper 모델을 준비하고 있습니다. 첫 실행은 모델 다운로드에 수 분 이상 걸릴 수 있습니다.")
+        info = model_info(environment.backend(), model)
+        if info["downloaded"]:
+            message = f"{model} 모델 준비 · 다운로드 완료된 모델({info['size_label']})을 사용합니다."
+        elif info["state"] == "partial":
+            message = f"{model} 모델 다운로드를 확인·재개합니다. 전체 모델 용량 {info['size_label']}, 기존 캐시에 따라 추가 다운로드량이 달라집니다."
+        else:
+            message = f"{model} 모델을 처음 내려받습니다. 추가 다운로드 {info['size_label']} · 실행 패키지와 별도이며 수 분 이상 걸릴 수 있습니다."
+        job.update("stt_model", message)
         started = time.monotonic()
         def progress(line):
             nonlocal started
@@ -218,7 +226,8 @@ class Extractor:
 
 
 def install_whisper(job):
-    job.update("install", "Whisper용 가상환경과 패키지를 준비합니다. 수 분 이상 걸릴 수 있습니다.")
+    job.update("install", "Whisper 실행 패키지 설치 중 · 패키지와 설치 캐시 참고 용량 약 1.7GB, 모델은 별도입니다.")
+    job.log(PACKAGE_NOTICE)
     run_process(job, [sys.executable, str(ROOT / "scripts" / "setup_whisper.py")], timeout=3600)
     if not environment.stt_available():
         raise RuntimeError("Whisper 설치 상태를 확인할 수 없습니다. 상세 기록을 확인해 주세요.")

@@ -6,7 +6,7 @@ YouTube 링크를 넣으면 **TXT · SRT · MP3**를 저장하는 macOS 로컬 �
 
 1. 저장소를 내려받아 **쓰기 가능한 로컬 폴더**에 둡니다. 폴더 이름과 위치는 자유롭고 공백·한글 경로도 지원합니다.
 2. **`Setup.command`를 더블클릭**합니다. 필요한 경우 Homebrew의 공식 설치 프로그램을 실행하고, Python·yt-dlp·ffmpeg/ffprobe·Deno 중 누락된 항목만 설치합니다.
-3. 무료 로컬 Whisper 패키지를 함께 설치할지 선택합니다. 나중에 설치해도 됩니다. 모델은 첫 받아쓰기 때 받습니다.
+3. 용량 안내를 읽고 무료 로컬 Whisper 패키지를 함께 설치할지 선택합니다. **당장 받아쓰기를 사용하지 않는다면 나중에 설치하는 것을 권장합니다.** 기본값은 설치하지 않기이며 모델은 첫 받아쓰기 때 받습니다.
 4. 설치가 끝나면 **앱을 자동으로 실행**하고 기본 브라우저를 엽니다.
 5. 다음부터는 **`Start.command`만 더블클릭**합니다. 이 파일은 환경 확인과 앱 실행만 담당하며 패키지를 설치하거나 업데이트하지 않습니다.
 
@@ -103,6 +103,8 @@ MP3만 선택하면 Whisper가 켜져 있어도 받아쓰기를 수행하지 않
 
 첫 설치에서 함께 선택하거나, 이후 화면의 **Whisper 준비** 또는 **`Install-Whisper.command`**를 사용하세요. 프로젝트의 `.venv-stt/`에만 패키지를 설치합니다. 기본 자막/MP3 기능은 이 설치와 무관하게 사용할 수 있습니다.
 
+**모델 없이도 실행 패키지와 설치 캐시가 약 1.7GB를 사용할 수 있습니다.** Apple Silicon에서 실행 환경 약 1.4GB + pip 설치 캐시 약 0.3GB를 측정한 참고값이며, OS·CPU·패키지 버전에 따라 달라집니다. 아래 모델 용량은 여기에 추가됩니다. 지금 받아쓸 계획이 없다면 설치를 미루세요. 터미널 설치 선택 전에 이 안내를 표시하고, 앱에서는 용량 안내창의 **나중에 설치 / 지금 패키지 설치**로 선택합니다.
+
 - **Apple Silicon**: `mlx-whisper`가 Apple GPU/MLX를 사용합니다.
 - **Intel 또는 다른 CPU 환경**: `faster-whisper`가 CPU int8을 사용합니다. Intel Mac에서의 실제 실행은 아직 검증하지 않았습니다.
 - 선택한 모델은 첫 받아쓰기에서 Hugging Face 공개 저장소로부터 받습니다. 모델 다운로드와 YouTube 접근에는 인터넷이 필요합니다.
@@ -110,13 +112,15 @@ MP3만 선택하면 Whisper가 켜져 있어도 받아쓰기를 수행하지 않
 - 호환 wheel이 있는 패키지만 설치합니다. OS/CPU용 wheel이 없으면 임의의 소스 빌드를 시작하지 않고 안내합니다. 설치 후 실제 import를 확인합니다.
 - 음성은 외부 STT API로 업로드하지 않습니다. API 키·유료 서비스·구독이 필요하지 않습니다.
 
-| 모델 | 대략적인 가중치 크기 | 참고 메모리 | 추천 |
-| --- | --- | --- | --- |
-| small | 약 0.5 GB | 약 2 GB 이상 + OS·앱 여유 | 기본값. 메모리 절약과 빠른 시작 |
-| medium | 약 1.5 GB | 약 5 GB 이상 + 여유 | 느려도 품질을 비교하고 싶을 때 |
-| large-v3-turbo | 약 1.6 GB | 약 6 GB 이상 + 여유 | Apple Silicon에서 속도·품질 균형 후보 |
+| 모델 | MLX 다운로드 용량 | CPU 다운로드 용량 | 참고 메모리 | 추천 |
+| --- | --- | --- | --- | --- |
+| small | 약 481MB | 약 486MB | 약 2GB 이상 + OS·앱 여유 | 기본값. 메모리 절약과 빠른 시작 |
+| medium | 약 1.52GB | 약 1.53GB | 약 5GB 이상 + 여유 | 느려도 품질을 비교하고 싶을 때 |
+| large-v3-turbo | 약 1.61GB | 약 1.62GB | 약 6GB 이상 + 여유 | Apple Silicon에서 속도·품질 균형 후보 |
 
-크기·메모리는 FP16 모델을 기준으로 한 대략적인 참고값이며 실행 엔진, CPU 양자화, 언어와 오디오 길이에 따라 다릅니다. OpenAI의 VRAM 표를 Mac의 총 RAM 사용량이나 Mac 속도 보장으로 해석하지 마세요. 8 GB Mac은 small부터, 메모리에 여유가 있으면 turbo를 비교하는 방식을 권장합니다. [Whisper 모델 비교](https://github.com/openai/whisper#available-models-and-languages)
+용량은 아래 연결한 공개 모델 저장소의 2026-12-16 확인 기준 근사값(십진 MB/GB)입니다. 모델 변경·보조 파일·파일시스템에 따라 실제 디스크 사용량은 달라집니다. 다운로드 용량과 추론 메모리는 별개이며 CPU int8 실행이 다운로드 파일을 같은 비율로 줄이지는 않습니다. 참고 메모리는 실행 엔진, 언어와 오디오 길이에 따라 다릅니다. OpenAI의 VRAM 표를 Mac의 총 RAM 사용량이나 Mac 속도 보장으로 해석하지 마세요. 8GB Mac은 small부터, 메모리에 여유가 있으면 turbo를 비교하는 방식을 권장합니다. [Whisper 모델 비교](https://github.com/openai/whisper#available-models-and-languages)
+
+Whisper를 켜면 **모델별 용량과 다운로드 상태**를 한눈에 볼 수 있습니다. `미다운로드 / 다운로드 미완료 / 다운로드 완료`를 구분하고, 선택한 모델의 첫 다운로드·재개·재사용 안내를 표시합니다. **상태 새로고침**으로 다시 확인할 수 있습니다. 완료 상태는 프로젝트 캐시의 설정·필수 파일·가중치 파일 구조를 확인한 결과이며 실제 추론 성공 보증은 아닙니다. 첫 실행의 모델 준비 단계와 상세 기록에도 모델 용량을 표시합니다.
 
 앱은 영상 길이와 엔진·모델에 따른 **넓은 범위의 초기 예상 시간**을 표시합니다. 실제 추론은 120초 구간으로 나누고, 첫 구간 처리 후 실측 속도로 남은 시간을 갱신합니다. 진행률은 현재 단계 기준이며 전체 작업의 확정된 남은 시간은 아닙니다. 모델 다운로드 단계는 정확한 퍼센트 대신 준비 상태를 표시합니다.
 
@@ -170,6 +174,7 @@ tube-extract/
 │   ├── jobs.py                  # 작업 상태·취소·에러 안내
 │   ├── media.py                 # URL·파일명·자막 파싱/정리
 │   ├── environment.py           # 설치 도구·CPU·모델 캐시 점검
+│   ├── whisper_models.py        # 모델별 용량·실제 가중치 캐시 상태
 │   └── private_files.py         # 런타임 파일 권한·안전한 저장
 ├── static/                      # 한국어 HTML/CSS/JS, 도움말 모달
 ├── scripts/                     # 공통 런처·Whisper 설치/추론·공개 전 검사
@@ -191,6 +196,7 @@ python3.12 launch.py --no-browser     # 자동 열기 생략
 python3.12 -m unittest discover -v
 python3.12 -m compileall -q tube_extract scripts launch.py
 node --check static/app.js            # 개발용 문법 검사, 실행에는 Node 불필요
+node tests/test_ui.cjs               # 용량·상태 표시, 설치 선택 동작
 zsh -n Setup.command Start.command Install-Whisper.command scripts/common.zsh
 python3.12 scripts/check_release.py
 ```

@@ -60,8 +60,9 @@ tube_setup() {
   tube_report || return 1
   if [[ "$task_whisper" == ask ]]; then
     task_whisper=no
+    "$TUBE_PYTHON" "$TUBE_PROJECT_ROOT/scripts/setup_whisper.py" --info || return $?
     if [[ -t 0 ]]; then
-      read 'task_answer?무료 로컬 Whisper 패키지도 설치할까요? 모델은 첫 사용 시 받습니다. [y/N] '
+      read 'task_answer?지금 Whisper 실행 패키지를 설치할까요? 권장 기본값: 나중에 설치 [y/N] '
       [[ "$task_answer" == [yY] || "$task_answer" == [yY][eE][sS] ]] && task_whisper=yes
     fi
   fi

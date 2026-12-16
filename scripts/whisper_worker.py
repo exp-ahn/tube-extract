@@ -4,6 +4,7 @@
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -11,11 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tube_extract.media import tidy_cues
-
-MLX_MODELS = {"small": "mlx-community/whisper-small-mlx", "medium": "mlx-community/whisper-medium-mlx",
-              "turbo": "mlx-community/whisper-large-v3-turbo"}
-CPU_MODELS = {"small": "Systran/faster-whisper-small", "medium": "Systran/faster-whisper-medium",
-              "turbo": "dropbox-dash/faster-whisper-large-v3-turbo"}
+from tube_extract.whisper_models import MODEL_ORDER, SPECS, cached_snapshot, size_label
 
 
 def emit(**data):
@@ -26,7 +23,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--audio", required=True)
     parser.add_argument("--work", required=True)
-    parser.add_argument("--model", choices=MLX_MODELS, required=True)
+    parser.add_argument("--model", choices=MODEL_ORDER, required=True)
     parser.add_argument("--language", choices=["auto", "ko", "en"], default="auto")
     parser.add_argument("--backend", choices=["mlx", "faster"], required=True)
     parser.add_argument("--ffmpeg", default="ffmpeg")
@@ -34,7 +31,10 @@ def main():
     args = parser.parse_args()
     from huggingface_hub import snapshot_download
     # Complete download first so progress/ETA only measure actual inference.
-    model_path = snapshot_download((MLX_MODELS if args.backend == "mlx" else CPU_MODELS)[args.model])
+    spec = SPECS[args.backend][args.model]
+    cached = cached_snapshot(args.backend, args.model, Path(os.environ["HF_HUB_CACHE"]) if os.environ.get("HF_HUB_CACHE") else None)
+    print(f"Whisper {args.model}: 모델 {size_label(spec.download_bytes)} · " + ("다운로드된 모델 재사용" if cached else "최초 또는 미완료 모델 다운로드"), flush=True)
+    model_path = str(cached) if cached else snapshot_download(spec.repo)
     if args.backend == "mlx":
         import mlx_whisper
     else:

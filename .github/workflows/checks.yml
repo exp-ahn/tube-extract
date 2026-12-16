@@ -30,7 +30,9 @@ jobs:
         run: |
           python -m compileall -q tube_extract scripts launch.py
           zsh -n Setup.command Start.command Install-Whisper.command scripts/common.zsh
-      - name: Browser JavaScript syntax
-        run: node --check static/app.js
+      - name: Browser JavaScript
+        run: |
+          node --check static/app.js
+          node tests/test_ui.cjs
       - name: Public file review
         run: python scripts/check_release.py

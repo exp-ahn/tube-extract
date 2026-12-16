@@ -48,6 +48,7 @@ python3.12 launch.py
 python3.12 -m unittest discover -v
 python3.12 -m compileall -q tube_extract scripts launch.py
 node --check static/app.js
+node tests/test_ui.cjs
 zsh -n Setup.command Start.command Install-Whisper.command scripts/common.zsh
 python3.12 scripts/check_release.py
 ```

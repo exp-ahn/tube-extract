@@ -2,6 +2,7 @@
 """Install optional STT packages inside this project only."""
 
 import fcntl
+import argparse
 import json
 from pathlib import Path
 import platform
@@ -14,9 +15,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tube_extract import environment
 from tube_extract.private_files import open_private, private_directory
+from tube_extract.whisper_models import PACKAGE_NOTICE
 
 
 def main():
+    print(PACKAGE_NOTICE, flush=True)
     if not (3, 10) <= sys.version_info[:2] <= (3, 13):
         print("Whisper는 Python 3.10~3.13 환경을 사용해 주세요. 권장: brew install python@3.12", flush=True)
         return 1
@@ -51,6 +54,12 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Whisper 실행 패키지 선택 설치")
+    parser.add_argument("--info", action="store_true", help="용량과 추후 설치 권장 안내만 출력")
+    args = parser.parse_args()
+    if args.info:
+        print(PACKAGE_NOTICE)
+        raise SystemExit(0)
     try:
         raise SystemExit(main())
     except (OSError, ValueError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:

@@ -14,6 +14,13 @@ let currentJob = null;
 let lastOutputJob = null;
 let pollFailures = 0;
 let stopped = false;
+const modelOrder = ['small', 'turbo', 'medium'];
+const modelDefaults = {
+  small: {id: 'small', size_label: '약 481MB', memory_label: '약 2GB 이상', time_factor: 1, state: 'unknown', status_label: '상태 확인 중'},
+  turbo: {id: 'turbo', size_label: '약 1.61GB', memory_label: '약 6GB 이상', time_factor: 1.4, state: 'unknown', status_label: '상태 확인 중'},
+  medium: {id: 'medium', size_label: '약 1.52GB', memory_label: '약 5GB 이상', time_factor: 2, state: 'unknown', status_label: '상태 확인 중'}
+};
+const packageNotice = 'Whisper 실행 패키지와 설치 캐시만 약 1.7GB를 사용할 수 있습니다. Apple Silicon 참고 실측이며 환경에 따라 달라집니다. 모델 용량은 별도입니다. 당장 받아쓰기를 사용하지 않는다면 나중에 설치하는 것을 권장합니다.';
 
 async function api(path, data) {
   const response = await fetch(path, {
@@ -67,17 +74,47 @@ function updateSelection() {
 }
 function updateEstimate() {
   const model = $('model').value;
-  const estimates = {small: {disk: '약 0.5 GB', ram: '약 2 GB 이상', factor: 1}, medium: {disk: '약 1.5 GB', ram: '약 5 GB 이상', factor: 2}, turbo: {disk: '약 1.6 GB', ram: '약 6 GB 이상', factor: 1.4}};
-  const item = estimates[model];
+  const item = environment?.model_details?.[model] || modelDefaults[model];
   let estimate = '';
   if (metadata?.duration) {
     const mins = metadata.duration / 60;
     const low = environment?.stt_backend === 'mlx' ? .15 : 1;
     const high = environment?.stt_backend === 'mlx' ? 1.2 : 5;
-    estimate = ` · 약 ${Math.max(1, Math.ceil(mins * low * item.factor))}~${Math.max(2, Math.ceil(mins * high * item.factor))}분 예상`;
+    estimate = ` · 약 ${Math.max(1, Math.ceil(mins * low * item.time_factor))}~${Math.max(2, Math.ceil(mins * high * item.time_factor))}분 예상`;
   }
-  const cached = environment?.models?.[model] ? '캐시 있음 (실행 시 확인)' : '첫 사용 시 다운로드';
-  $('stt-estimate').textContent = `${item.disk} 다운로드 · 메모리 ${item.ram} 권장 · ${cached}${estimate}. 장비별 편차가 큰 추정이며 다운로드 시간은 제외합니다.`;
+  $('stt-estimate').textContent = `추론 메모리 참고 ${item.memory_label} + OS·다른 앱 여유${estimate}. 장비별 편차가 큰 추정이며 다운로드 시간은 제외합니다.`;
+  renderModels();
+}
+
+function renderModels() {
+  const selected = $('model').value;
+  $('model-list').replaceChildren();
+  modelOrder.forEach(id => {
+    const info = environment?.model_details?.[id] || modelDefaults[id];
+    const row = document.createElement('li');
+    row.className = `model-row${id === selected ? ' selected' : ''}`;
+    const name = document.createElement('strong'); name.textContent = id;
+    const size = document.createElement('span'); size.textContent = info.size_label;
+    const state = document.createElement('span'); state.className = `model-state ${info.state}`;
+    state.textContent = info.status_label;
+    row.append(name, size, state); $('model-list').append(row);
+    const option = [...$('model').options].find(option => option.value === id);
+    if (option) option.textContent = `${id} · ${info.size_label} · ${info.status_label}`;
+  });
+  const info = environment?.model_details?.[selected] || modelDefaults[selected];
+  let message;
+  if (info.state === 'downloaded') {
+    message = `${selected} 모델은 다운로드되어 있어요. 모델 용량 ${info.size_label} · 추가 모델 다운로드 없이 재사용합니다.`;
+  } else if (info.state === 'partial') {
+    message = `${selected} 모델의 일부 파일만 있어요. 전체 모델 용량은 ${info.size_label}이며 다음 받아쓰기에서 확인·재개합니다. 추가 다운로드량은 기존 캐시에 따라 달라집니다.`;
+  } else if (info.state === 'missing') {
+    message = `${selected} 모델이 아직 없어요. 첫 받아쓰기 때 ${info.size_label}를 추가로 내려받고 Mac에 저장합니다.`;
+  } else {
+    message = `${selected} 모델 용량 ${info.size_label}. 로컬 다운로드 상태를 확인하고 있습니다.`;
+  }
+  if (environment && !environment.stt_ready) message += ' 먼저 Whisper 실행 패키지를 준비해 주세요.';
+  $('model-download-note').textContent = message;
+  $('model-download-note').classList.toggle('downloaded', info.state === 'downloaded');
 }
 
 function renderMetadata(value) {
@@ -133,7 +170,8 @@ async function refreshEnvironment() {
   const label = document.createElement('span'); label.textContent = 'Whisper';
   const value = document.createElement('span'); value.textContent = `${environment.stt_backend === 'mlx' ? 'mlx-whisper · Apple GPU' : 'faster-whisper · CPU int8'} · ${environment.stt_ready ? '설치됨' : '선택 설치'}`;
   row.append(label, value); $('environment-details').append(row);
-  $('whisper-status').textContent = environment.stt_ready ? '✓ Whisper 준비 완료 · 모델은 첫 사용 시 다운로드' : 'Whisper 패키지 미설치 · 처음 한 번 준비해 주세요';
+  $('whisper-status').textContent = environment.stt_ready ? '✓ Whisper 실행 패키지 설치됨 · 모델 상태는 위에서 확인하세요' : 'Whisper 실행 패키지 미설치 · 필요할 때 준비하세요';
+  $('whisper-package-note').textContent = environment.whisper_package_notice || packageNotice;
   $('install-button').hidden = environment.stt_ready;
   updateEstimate();
 }
@@ -259,7 +297,21 @@ $('extract-button').addEventListener('click', () => {
     stt: $('whisper-toggle').checked ? $('stt-mode').value : 'off', model: $('model').value,
     speech_language: $('speech-language').value, output_dir: $('output-dir').value.trim()});
 });
-$('install-button').addEventListener('click', () => startJob('/api/whisper/install', {}));
+$('install-button').addEventListener('click', () => {
+  $('install-size-notice').textContent = environment?.whisper_package_notice || packageNotice;
+  $('install-dialog').showModal();
+});
+['close-install', 'install-later'].forEach(id => $(id).addEventListener('click', () => $('install-dialog').close()));
+$('confirm-install').addEventListener('click', () => {
+  $('install-dialog').close();
+  startJob('/api/whisper/install', {});
+});
+$('refresh-models').addEventListener('click', async () => {
+  $('refresh-models').disabled = true;
+  try { await refreshEnvironment(); }
+  catch (error) { showError(error.message); }
+  finally { $('refresh-models').disabled = busy; }
+});
 $('folder-button').addEventListener('click', async () => {
   $('folder-button').disabled = true; clearError();
   try {
