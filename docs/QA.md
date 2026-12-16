@@ -33,6 +33,8 @@
 
 - Setup --check, Start --check에서 설치나 서버 실행이 발생하지 않는지 확인.
 - Setup --without-whisper, --with-whisper, --no-start와 재실행 시 기존 도구 재사용 확인.
+- Whisper 설치 상태에서 Setup --no-start를 다시 열면 질문·용량 경고·pip 설치 없이 설치됨 안내로 끝나는지 확인. Install-Whisper와 --with-whisper도 이미 준비된 실행 환경을 재설치하지 않아야 함.
+- Whisper가 없거나 CPU/Python이 다르거나 패키지가 누락되면 설치 선택으로 이어지는지 확인. `scripts/setup_whisper.py --check`는 준비됨 0, 설치 필요 1이며 설치·모델 다운로드를 하지 않아야 함.
 - 기본 도구가 모두 수동 설치된 환경에서는 Homebrew가 없더라도 설치하지 않아야 함.
 - 설치 실패·인터넷 끊김 시 앱을 실행하지 않고 다음 행동을 안내해야 함.
 - 공백·한글 프로젝트 이름, 다른 현재 폴더에서 런처 호출, Finder 더블클릭을 각각 확인.

@@ -183,3 +183,41 @@ tube_pause() { :; }
             result = subprocess.run(['zsh', str(root / 'Setup.command'), '--without-whisper', '--no-start'], capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertNotIn('brew.sh', result.stdout)
+
+    def test_setup_checks_whisper_before_prompt_and_does_not_reinstall(self):
+        with tempfile.TemporaryDirectory(prefix='Whisper 설치 확인 ') as temp:
+            root = Path(temp); (root / 'scripts').mkdir()
+            shutil.copyfile(environment.ROOT / 'Setup.command', root / 'Setup.command')
+            python = root / 'fake-python'
+            python.write_text('''#!/bin/sh
+printf '%s\\n' "${2:-INSTALL}" >> "$TUBE_TEST_LOG"
+case "$2" in
+  --check) exit "$TUBE_TEST_STT_MISSING" ;;
+  --info) printf '1.7GB - 나중에 설치 권장\\n' ;;
+esac
+''')
+            python.chmod(0o755)
+            (root / 'scripts' / 'common.zsh').write_text('''
+TUBE_PROJECT_ROOT="${${(%):-%x}:A:h:h}"
+TUBE_BREW=""
+TUBE_PYTHON="$TUBE_PROJECT_ROOT/fake-python"
+tube_native() { return 0; }
+tube_prepare_path() { :; }
+tube_find_python() { return 0; }
+whence() { return 0; }
+tube_report() { return 0; }
+tube_pause() { :; }
+''')
+            log = root / 'events'
+            env = dict(os.environ, TUBE_TEST_LOG=str(log), TUBE_TEST_STT_MISSING='0')
+            result = subprocess.run(['zsh', str(root / 'Setup.command'), '--no-start'],
+                                    env=env, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(log.read_text().splitlines(), ['--check'])
+            self.assertNotIn('1.7GB', result.stdout)
+            log.unlink(); env['TUBE_TEST_STT_MISSING'] = '1'
+            result = subprocess.run(['zsh', str(root / 'Setup.command'), '--no-start'],
+                                    env=env, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(log.read_text().splitlines(), ['--check', '--info'])
+            self.assertIn('나중에 설치 권장', result.stdout)
