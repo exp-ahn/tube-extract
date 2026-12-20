@@ -1,0 +1,38 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+        python: ['3.10', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests
+        run: python -m unittest discover -v
+      - name: Python and launcher syntax
+        run: |
+          python -m compileall -q tube_extract scripts launch.py
+          zsh -n Setup.command Start.command Install-Whisper.command scripts/common.zsh
+      - name: Browser JavaScript
+        run: |
+          node --check static/app.js
+          node tests/test_ui.cjs
+      - name: Public file review
+        run: python scripts/check_release.py

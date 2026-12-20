@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <title>Tube Extract · 영상에서 필요한 것만</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Tube Extract 홈"><img src="./icon.svg" width="34" height="34" alt=""><span class="brand-name">Tube <span class="brand-light">Extract</span></span><span class="beta">LOCAL</span></a>
+    <nav aria-label="앱 메뉴"><span class="local-label"><i></i> 이 Mac에서 실행 중</span><button class="text-button" id="help-button">ⓘ 도움말</button><button class="text-button muted" id="quit-button">앱 종료</button></nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">FROM A LINK TO YOUR LIBRARY</p><h1>영상에서 필요한 것만,<br><span>내가 쓰는 파일로.</span></h1><p class="intro-copy">링크를 붙여 넣고 자막은 글로, 오디오는 음악처럼 저장하세요.<br>받아쓰기도 내 Mac 안에서 무료로 처리합니다.</p></div>
+      <div class="format-art" aria-hidden="true"><div class="art-lines"></div><span class="art-file art-txt">Aa<span>.txt</span></span><span class="art-file art-srt">00:01<span>.srt</span></span><span class="art-file art-mp3">▂▅▇▃▆<span>.mp3</span></span><span class="art-caption">YOUR VIDEO. YOUR FORMAT.</span></div>
+    </section>
+
+    <section class="url-card" aria-labelledby="url-title">
+      <div class="section-label"><span class="step">01</span><h2 id="url-title">어떤 영상을 가져올까요?</h2><span class="quiet">일반 영상 · Shorts · 공유 링크</span></div>
+      <form id="url-form"><label class="sr-only" for="url-input">YouTube 영상 URL</label><div class="url-input-wrap"><span aria-hidden="true" class="link-icon">↗</span><input id="url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="YouTube 링크를 여기에 붙여 넣으세요" required maxlength="2048"><button type="button" id="paste-button" class="paste-button">붙여넣기</button></div><button type="submit" class="button primary" id="preview-button">영상 확인 <span aria-hidden="true">→</span></button></form>
+      <div id="preview-empty" class="preview-empty"><span class="empty-icon" aria-hidden="true">▷</span><p>영상 확인을 누르면 제목과 사용 가능한 자막이 여기에 표시됩니다.</p></div>
+      <article id="preview" class="preview" hidden><img id="thumbnail" alt="영상 썸네일" referrerpolicy="no-referrer"><div class="preview-details"><p id="video-channel" class="eyebrow"></p><h3 id="video-title"></h3><div class="video-facts"><span id="video-duration"></span><span id="caption-count"></span></div><div id="language-badges" class="badges"></div></div><a id="youtube-link" class="external-link" target="_blank" rel="noreferrer">YouTube에서 보기 ↗</a></article>
+      <p id="no-subtitles" class="notice" hidden>유튜브 자막이 없는 영상입니다. MP3 추출 또는 로컬 Whisper 받아쓰기를 선택해 보세요.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="settings-card" aria-labelledby="format-title">
+        <div class="section-label"><span class="step">02</span><h2 id="format-title">필요한 파일을 선택하세요</h2><button class="text-button help-inline" id="format-help">어떤 파일을 뽑을까요? ↗</button></div>
+        <fieldset id="settings"><legend class="sr-only">추출 설정</legend>
+          <div class="format-grid">
+            <label class="format-option"><input type="checkbox" name="format" value="txt" checked><span class="format-symbol txt">Aa</span><strong>TXT <small>순수 텍스트</small></strong><span class="format-desc">읽기 · AI 요약 · 메모</span></label>
+            <label class="format-option"><input type="checkbox" name="format" value="srt"><span class="format-symbol srt">[ ≡ ]</span><strong>SRT <small>시간이 있는 자막</small></strong><span class="format-desc">영상 편집 · 대사 찾기</span></label>
+            <label class="format-option"><input type="checkbox" name="format" value="mp3"><span class="format-symbol mp3">♫</span><strong>MP3 <small>오디오</small></strong><span class="format-desc">음성 감상 · MacWhisper</span></label>
+          </div>
+          <div class="field"><label for="language">자막 언어</label><select id="language"><option value="preferred">한국어 우선 → 영어 → 다른 언어</option></select><p class="field-hint">같은 언어에서는 수동 자막을 먼저 사용하고, 없으면 자동 자막을 사용합니다.</p></div>
+          <div class="whisper-box">
+            <label class="toggle-row" for="whisper-toggle"><span class="whisper-mark" aria-hidden="true">✳</span><span><strong>로컬 Whisper로 직접 받아쓰기 <span class="free-tag">무료</span></strong><small>자막이 없거나 부정확할 때, 음성을 새로 받아써요.</small></span><input id="whisper-toggle" type="checkbox" role="switch"></label>
+            <div id="whisper-options" hidden>
+              <div class="whisper-grid"><div class="field"><label for="stt-mode">사용 방식</label><select id="stt-mode"><option value="always">YouTube 자막 대신 받아쓰기</option><option value="fallback">자막이 없거나 실패할 때만</option></select></div><div class="field"><label for="model">Whisper 모델</label><select id="model"><option value="small">small · 가벼운 기본 추천</option><option value="turbo">turbo · 속도와 품질 균형</option><option value="medium">medium · 정확도 우선</option></select></div></div>
+              <div class="model-catalog"><div class="model-catalog-heading"><span>모델별 용량과 다운로드 상태</span><button id="refresh-models" class="text-button" type="button">상태 새로고침 ↻</button></div><ul id="model-list" class="model-list" aria-label="Whisper 모델 다운로드 상태"></ul><p id="model-download-note" class="model-download-note" role="status"></p><p class="field-hint">모델 용량은 실행 패키지와 별도입니다. 사용한 모델은 Mac에 남아 다음에 재사용합니다.</p></div>
+              <div class="field"><label for="speech-language">영상의 음성 언어</label><select id="speech-language"><option value="auto">자동 감지</option><option value="ko">한국어</option><option value="en">영어</option></select></div>
+              <p id="stt-estimate" class="field-hint"></p><p class="field-hint">다운로드 상태는 로컬 파일 확인 기준입니다. 실제 받아쓰기 결과는 검토해 주세요.</p>
+              <div id="whisper-install" class="install-row"><span id="whisper-status">설치 상태 확인 중…</span><button class="button secondary small" id="install-button" type="button">Whisper 준비</button></div>
+              <p id="whisper-package-note" class="package-note">Whisper 실행 패키지와 설치 캐시만 약 1.7GB를 사용할 수 있고 모델은 별도입니다. 당장 받아쓸 계획이 없다면 나중에 설치하는 것을 권장합니다. 용량은 환경에 따라 달라집니다.</p>
+            </div>
+          </div>
+          <div class="save-field"><div class="field"><label for="output-dir">저장 폴더</label><div class="path-row"><input id="output-dir" type="text" placeholder="기본 저장 폴더 확인 중…"><button class="button secondary" type="button" id="folder-button">폴더 선택</button></div><p class="field-hint">영상별 폴더로 정리됩니다. 완료 후 브라우저에서도 다운로드할 수 있어요.</p></div></div>
+        </fieldset>
+      </section>
+
+      <aside class="action-card" aria-labelledby="export-title">
+        <div class="section-label"><span class="step">03</span><h2 id="export-title">내 파일로 가져오기</h2></div>
+        <div class="summary-line"><span>선택한 파일</span><strong id="selected-formats">TXT</strong></div><div class="summary-line"><span>추출 방식</span><strong id="selected-source">YouTube 자막</strong></div>
+        <p id="ready-hint" class="ready-hint">먼저 링크를 넣고 영상을 확인해 주세요.</p>
+        <button class="button primary extract-button" id="extract-button" disabled>파일 추출하기 <span aria-hidden="true">↓</span></button>
+        <p class="privacy-note"><span aria-hidden="true">⌘</span> 내 Mac에서 처리 · API 비용 없음</p>
+        <section id="job-panel" class="job-panel" aria-live="polite" hidden><div class="job-heading"><strong id="job-stage">준비 중</strong><span id="job-percent"></span></div><progress id="job-progress" max="100" aria-label="현재 단계 진행률"></progress><p id="job-message"></p><p id="job-eta" class="field-hint"></p><button id="cancel-button" class="text-button">작업 취소</button></section>
+        <div id="error-box" class="error-box" role="alert" hidden><strong>확인이 필요해요</strong><p id="error-message"></p></div>
+        <section id="results" class="results" hidden><div class="result-heading"><span class="success-mark">✓</span><h3>파일이 준비됐어요</h3></div><p id="result-source" class="field-hint"></p><div id="file-list"></div><button id="open-folder-button" class="button secondary full-width">Finder에서 폴더 열기 ↗</button></section>
+        <details id="log-details" hidden><summary>상세 진행 기록</summary><pre id="job-log"></pre></details>
+      </aside>
+    </div>
+
+    <details class="environment" id="environment-panel"><summary><span id="environment-summary"><i class="status-dot"></i>실행 환경 확인 중…</span><span>환경 및 설치 안내</span></summary><div id="environment-details"></div><p>필요한 도구 설치: <code>brew install yt-dlp ffmpeg deno</code><br>업데이트: <code>brew upgrade yt-dlp ffmpeg deno</code></p><p>Whisper는 별도 설치이며, 모델은 첫 사용 때 프로젝트 <code>.cache/models/</code>에 저장됩니다.</p></details>
+    <footer><span>Tube Extract</span><span>링크 하나에서 시작하는 나만의 자료실.</span><span>LOCAL & FREE</span></footer>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-top"><span class="eyebrow">A LITTLE GUIDE</span><button class="close-button" id="close-help" aria-label="도움말 닫기">×</button></div><h2 id="help-title">어떤 파일을 뽑을까요?</h2><p class="dialog-intro">무엇을 하고 싶은지에 맞춰 골라 보세요. 여러 개를 함께 선택해도 좋아요.</p><div class="guide-item"><span class="guide-icon txt">Aa</span><div><h3>읽고, 요약하고, 메모하려면 <b>TXT</b></h3><p>시간 표시를 뺀 순수 텍스트예요. 영상 내용을 글로 읽거나 ChatGPT/AI 요약·메모장에 붙여넣을 때 추천해요.</p></div></div><div class="guide-item"><span class="guide-icon srt">[ ≡ ]</span><div><h3>영상에 자막을 입히려면 <b>SRT</b></h3><p>대사와 타임코드가 함께 있어요. 프리미어·파이널컷·캡컷 등의 자막 가져오기나 시간대별 대사 찾기에 추천해요. 편집기의 가져오기 지원은 버전에 따라 달라요.</p></div></div><div class="guide-item"><span class="guide-icon mp3">♫</span><div><h3>소리만 듣고 싶다면 <b>MP3</b></h3><p>팟캐스트처럼 듣거나 MacWhisper 등 별도 앱에 직접 넣을 때 추천해요.</p></div></div><div class="guide-item"><span class="guide-icon whisper">✳</span><div><h3>자막이 아쉽다면 <b>로컬 Whisper</b></h3><p>유튜브에 자막이 없거나 자동 자막이 부정확할 때 추천해요. 시간이 더 걸리지만 정확도가 나아질 수 있어요. 음성은 외부 AI 서버에 보내지 않고 이 Mac에서 받아써요.</p></div></div><div class="guide-tip"><strong>처음이라면 TXT부터.</strong><p>자막 언어는 한국어를 우선하고, 없으면 영어를 찾아요. Whisper는 small로 시작하고, 품질이 아쉬우면 turbo나 medium을 비교해 보세요. 음질·언어에 따라 결과가 달라요.</p></div><button class="button primary full-width" id="help-done">알겠어요, 시작할게요</button></dialog>
+  <dialog id="install-dialog" aria-labelledby="install-title"><div class="dialog-top"><span class="eyebrow">OPTIONAL LOCAL TRANSCRIPTION</span><button class="close-button" id="close-install" aria-label="설치 안내 닫기">×</button></div><h2 id="install-title">Whisper, 지금 준비할까요?</h2><p id="install-size-notice" class="install-size-notice"></p><div class="guide-tip"><strong>당장 사용하지 않는다면 나중에 설치하세요.</strong><p>YouTube 자막 추출과 MP3 저장은 Whisper 없이 사용할 수 있어요. 모델은 처음 받아쓸 때 선택한 것만 내려받습니다.</p></div><div class="dialog-actions"><button class="button secondary" id="install-later" type="button">나중에 설치</button><button class="button primary" id="confirm-install" type="button">지금 패키지 설치</button></div></dialog>
+</body>
+</html>

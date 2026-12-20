@@ -1,0 +1,2 @@
+# Optional, Apple Silicon only. Installed into .venv-stt, not the system Python.
+mlx-whisper>=0.4.2,<0.5
